@@ -1,0 +1,361 @@
+#include <stdio.h>
+#include <string.h>
+#include <stdbool.h>
+#include <ctype.h>
+#include <time.h>
+
+
+//FUNÇÃO DE LAYOUT DO MENU PRINCIPAL
+int menu_principal() {
+    int op;
+    char c; // Para capturar caracteres inválidos
+
+    do {
+        printf("\nMenu principal\n");
+        printf("1-Cadastro de pacientes\n");
+        printf("2-Agenda\n");
+        printf("3-Fim\n");
+        printf("Escolha uma opcao (1-3):\n");
+
+        // Verifica se o scanf leu um número inteiro válido
+        if (scanf("%d", &op) != 1) {
+            printf("Entrada invalida! Apenas numeros entre 1 e 3 são aceitos.\n");
+
+            // Limpa o buffer de entrada
+            while ((c = getchar()) != '\n' && c != EOF);
+
+            op = -1; // Força a repetição do loop
+        } else if (op < 1 || op > 3) {
+            printf("Opcao fora do intervalo. Digite um numero entre 1 e 3.\n");
+        }
+    } while (op < 1 || op > 3);
+
+    return op;
+}
+
+
+
+//FUNÇÃO DE LAYOUT DO CADASTRO DE PACIENTES
+int cadastro_pacientes(){
+    int op;
+    char c; // Para capturar caracteres inválidos
+
+    do {
+        printf("\nMenu do Cadastro de Pacientes\n");
+        printf("1-Cadastrar novo paciente\n");
+        printf("2-Excluir paciente\n");
+        printf("3-Listar pacientes (ordenado por CPF)\n");
+        printf("4-Listar pacientes (ordenado por nome)\n");
+        printf("5-Voltar p/ menu principal\n");
+        printf("Escolha uma opcao (1-5):\n");
+
+        // Verifica se o scanf lê um inteiro válido
+        if (scanf("%d", &op) != 1) {
+            printf("Entrada invalida! Apenas numeros entre 1 e 5 são aceitos.\n");
+
+            // Limpa o buffer de entrada caso tenha lido caracteres inválidos
+            while ((c = getchar()) != '\n' && c != EOF);
+
+            op = -1; // Força a repetição do loop
+        } else if (op < 1 || op > 5) {
+            printf("Opcao fora do intervalo valido. Digite um numero entre 1 e 5.\n");
+        }
+    } while (op < 1 || op > 5);
+
+    return op;
+}
+
+
+
+//FUNÇÃO DE LAYOUT DA AGENDA
+int agenda(){
+    int op;
+    char c; // Para capturar caracteres inválidos
+
+    do {
+        printf("\nAgenda\n");
+        printf("1-Agendar consulta\n");
+        printf("2-Cancelar agendamento\n");
+        printf("3-Listar agenda\n");
+        printf("4-Voltar p/ menu principal\n");
+        printf("Escolha uma opcao (1-4):\n");
+
+        // Verifica se o scanf lê um inteiro válido
+        if (scanf("%d", &op) != 1) {
+            printf("Entrada invalida! Apenas numeros entre 1 e 4 são aceitos.\n");
+
+            // Limpa o buffer de entrada caso tenha lido caracteres inválidos
+            while ((c = getchar()) != '\n' && c != EOF);
+
+            op = -1; // Força a repetição do loop
+        } else if (op < 1 || op > 4) {
+            printf("Opcao fora do intervalo valido. Digite um numero entre 1 e 4.\n");
+        }
+    } while (op < 1 || op > 4);
+
+    return op;
+}
+
+
+
+//FUNÇÃO NOME
+int nome(){
+    char nome[51];
+    
+    //esse while limpa o buffer antes de inserir o nome
+    while (getchar() != '\n' && getchar() != EOF);
+    
+    printf("\nDigite seu nome (maximo de 50 caracteres):\n");
+    fgets(nome, 51, stdin);
+    
+    
+    size_t len = strlen(nome);
+    if (len > 0 && nome[len - 1] == '\n') {
+        nome[len - 1] = '\0';
+    }
+
+    
+    while (strlen(nome) < 4) {
+        printf("Entrada invalida. O nome deve ter pelo menos 4 caracteres.\n");
+        printf("Digite seu nome novamente (maximo de 50 caracteres):\n");
+        fgets(nome, 51, stdin);
+
+        // Remover novamente o '\n', se existir
+        len = strlen(nome);
+        if (len > 0 && nome[len - 1] == '\n') {
+            nome[len - 1] = '\0';
+        }
+    }
+    
+    //PASSA O NOME PRA CAIXA ALTA
+    for (int i = 0; nome[i] != '\0'; i++) {
+        nome[i] = toupper(nome[i]);
+    }
+    
+    
+    printf("Nome cadastrado: %s\n", nome);
+    return 0; 
+}
+
+
+
+// Função para validar o CPF
+bool cpf_valido(const char *cpf_str) {
+    int cpf[11];
+
+    // Verifica se a entrada tem exatamente 11 caracteres
+    if (strlen(cpf_str) != 11) {
+        return false;
+    }
+
+    // Converte os caracteres para inteiros e valida se são números
+    for (int i = 0; i < 11; i++) {
+        if (cpf_str[i] < '0' || cpf_str[i] > '9') {
+            return false;
+        }
+        cpf[i] = cpf_str[i] - '0';
+    }
+
+    // Verifica se todos os dígitos são iguais
+    bool todosIguais = true;
+    for (int i = 1; i < 11; i++) {
+        if (cpf[i] != cpf[0]) {
+            todosIguais = false;
+            break;
+        }
+    }
+    if (todosIguais) {
+        return false;
+    }
+
+    // Calcula o primeiro dígito verificador
+    int soma = 0;
+    for (int i = 0; i < 9; i++) {
+        soma += cpf[i] * (10 - i);
+    }
+    int resto = soma % 11;
+    int digito1 = (resto < 2) ? 0 : 11 - resto;
+
+    // Calcula o segundo dígito verificador
+    soma = 0;
+    for (int i = 0; i < 10; i++) {
+        soma += cpf[i] * (11 - i);
+    }
+    resto = soma % 11;
+    int digito2 = (resto < 2) ? 0 : 11 - resto;
+
+    // Verifica se os dígitos verificadores são válidos
+    return digito1 == cpf[9] && digito2 == cpf[10];
+}
+
+
+
+//CPF 
+int cpf(){
+    char cpf[12];
+
+    printf("Digite o numero do CPF sem pontos, espaços ou traços:\n");
+    scanf("%11s", cpf);
+
+    while (!cpf_valido(cpf)) {
+        printf("O CPF digitado NAO E VALIDO\n");
+        printf("Digite novamente.\nCPF:");
+        scanf("%11s", cpf);
+    }
+    
+    printf("O CPF digitado E VALIDO\n");
+
+    return 0;
+}
+
+
+
+//FUNÇÃO DATA ATUAL
+void data_hora_atual(int &dia, int &mes, int &ano, int &hora, int &min, int &seg){
+time_t t = time(NULL);
+struct tm lt = *localtime(&t);
+ano = lt.tm_year + 1900;
+mes = lt.tm_mon + 1;
+dia = lt.tm_mday;
+hora = lt.tm_hour;
+min = lt.tm_min;
+seg = lt.tm_sec;
+}
+
+
+
+//DATA DE NASCIMENTO
+int data() {
+    char data[9];  // Para armazenar a data com até 8 caracteres + '\0'
+    int d, m, a;
+
+    printf("Digite sua data de nascimento (formato DDMMAAAA):\n");
+
+    while (1) {
+        // Lê a data como string
+        if (scanf("%8s", data) != 1) {
+            // Limpa o buffer de entrada em caso de erro
+            while (getchar() != '\n');
+            printf("Entrada inválida. Certifique-se de usar o formato 8 dígitos (DDMMAAAA).\n");
+            continue;
+        }
+
+        // Verifica se a entrada tem exatamente 8 dígitos
+        if (strlen(data) != 8) {
+            printf("Entrada inválida. Certifique-se de usar o formato 8 dígitos (DDMMAAAA).\n");
+            continue;
+        }
+
+        // Verifica se todos os caracteres são numéricos
+        int i;
+        int valido = 1;
+        for (i = 0; i < 8; i++) {
+            if (!isdigit(data[i])) {
+                valido = 0;
+                break;
+            }
+        }
+
+        if (!valido) {
+            printf("Entrada inválida. Certifique-se de usar o formato 8 dígitos (DDMMAAAA).\n");
+            continue;
+        }
+
+        // Converte a string para inteiros
+        d = (data[0] - '0') * 10 + (data[1] - '0');
+        m = (data[2] - '0') * 10 + (data[3] - '0');
+        a = (data[4] - '0') * 1000 + (data[5] - '0') * 100 + (data[6] - '0') * 10 + (data[7] - '0');
+
+        break;  // Sai do loop se a entrada for válida
+    }
+
+    // Valida o mês
+    if (m < 1 || m > 12) {
+        printf("Mês inválido.\n");
+        return 0;
+    }
+
+    // Valida o dia
+    if (d < 1) {
+        printf("Dia inválido.\n");
+        return 0;
+    }
+
+    // Dias máximos por mês
+    int dias_por_mes[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+
+    // Ajusta fevereiro para ano bissexto
+    if ((a % 4 == 0 && a % 100 != 0) || (a % 400 == 0)) {
+        dias_por_mes[1] = 29;
+    }
+
+    // Verifica se o dia é válido para o mês
+    if (d > dias_por_mes[m - 1]) {
+        printf("Dia inválido para o mês informado.\n");
+        return 0;
+    }
+
+    // Exibe a data válida
+    printf("Data válida: %02d/%02d/%04d\n", d, m, a);
+    return 1; // Indica que a data é válida
+}
+
+
+
+//LAYOUT DE CADASTRO DE NOVOS PACIENTES
+int cadastrar_novos_pacientes(){
+    nome();
+    cpf();
+    data();
+    
+    printf("\nPaciente cadastrado com sucesso!\n");
+    return 0;
+}
+
+
+
+int main() {
+    int op;
+
+    while (1) { // Loop principal
+        op = menu_principal();
+
+        // Menu principal
+        if (op == 1) {  // Cadastro de pacientes
+            while (1) {
+                op = cadastro_pacientes();
+                
+                if (op == 5) {
+                    break;  // Voltar ao menu principal
+                }
+
+                if (op == 1) {
+                    cadastrar_novos_pacientes();
+                }
+
+                // Aqui você pode adicionar outros cases para as opções de exclusão ou listagem, conforme o seu código.
+            }
+        }
+
+        // Menu da Agenda
+        if (op == 2) {
+            while (1) {
+                op = agenda();
+                
+                if (op == 4) {
+                    break;  // Voltar ao menu principal
+                }
+                
+                // Aqui você pode adicionar outras opções de agendamento, cancelamento ou listagem.
+            }
+        }
+
+        // Fim
+        if (op == 3) {
+            printf("Saindo do sistema...\n");
+            break;  // Sai do programa
+        }
+    }
+
+    return 0;
+}
